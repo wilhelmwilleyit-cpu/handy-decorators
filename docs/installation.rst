@@ -12,7 +12,7 @@ Install from PyPI
 
 .. code-block:: bash
 
-   pip install handy-decorators
+   pip install handy-decorators-zmey
 
 Verify it worked:
 
@@ -28,7 +28,7 @@ Install from source
 .. code-block:: bash
 
    git clone https://github.com/your-username/handy-decorators
-   cd handy-decorators
+   cd handy-decorators-zmey
    pip install -e .
 
 Optional: development tools

@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "handy-decorators"
+name = "handy-decorators-zmey"    # ← было: handy-decorators-zmey
 version = "0.3.0"
 description = "Production-grade, zero-dependency Python decorators: timer, retry, cache, rate_limit, timeout, deprecated, memoize_on_disk. Sync + async."
 readme = "README.md"

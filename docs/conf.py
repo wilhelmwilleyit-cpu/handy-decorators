@@ -1,11 +1,11 @@
-"""Sphinx configuration for handy-decorators."""
+"""Sphinx configuration for handy-decorators-zmey."""
 
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent.resolve()))
 
-project = "handy-decorators"
+project = "handy-decorators-zmey"
 author = "wilhelmwilleyit-cpu"
 release = "0.3.0"
 
@@ -55,7 +55,7 @@ pygments_style = "sphinx"
 html_show_sourcelink = True
 html_show_sphinx = False
 html_show_copyright = True
-html_title = "handy-decorators"
+html_title = "handy-decorators-zmey"
 html_short_title = "handy"
 
 # ── misc ──

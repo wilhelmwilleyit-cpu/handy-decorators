@@ -1,7 +1,7 @@
 User guide
 ==========
 
-This guide walks through every decorator in ``handy-decorators``: what it
+This guide walks through every decorator in ``handy-decorators-zmey``: what it
 does, when to use it, and how to configure it. For full signatures, see
 :doc:`api`.
 

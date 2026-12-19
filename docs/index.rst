@@ -1,5 +1,5 @@
-Welcome to handy-decorators
-===========================
+Welcome to handy-decorators-zmey
+================================
 
 **Production-grade, zero-dependency decorators for Python.**
 Sync + async. Thread-safe. Singleflight cache. 61 tests.
@@ -14,13 +14,13 @@ Sync + async. Thread-safe. Singleflight cache. 61 tests.
    def fetch(url: str) -> bytes:
        ...
 
-Why handy-decorators?
----------------------
+Why handy-decorators-zmey?
+--------------------------
 
 A typical Python project pulls in 5+ tiny libraries just for basic decorators:
 ``tenacity`` for retry, ``cachetools`` for cache, ``loguru`` for logging,
 ``func-timeout`` for timeouts, ``ratelimit`` for rate limiting.
-**handy-decorators replaces them all — with zero dependencies.**
+**handy-decorators-zmey replaces them all — with zero dependencies.**
 
 - **Zero runtime dependencies.** Pure stdlib.
 - **Type-safe.** ``ParamSpec`` preserves function signatures for mypy strict and IDEs.
@@ -34,7 +34,7 @@ Install in one line
 
 .. code-block:: bash
 
-   pip install handy-decorators
+   pip install handy-decorators-zmey
 
 Python 3.10+. No runtime dependencies.
 

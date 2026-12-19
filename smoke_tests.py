@@ -1,5 +1,5 @@
 """
-Self-contained test suite for handy-decorators. Zero external dependencies.
+Self-contained test suite for handy-decorators-zmey. Zero external dependencies.
 
 Run: python smoke_tests.py
 """

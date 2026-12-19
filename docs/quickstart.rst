@@ -2,14 +2,14 @@ Quickstart
 ==========
 
 This tutorial gets you from ``pip install`` to a working decorated function
-in five minutes. No prior knowledge of ``handy-decorators`` is needed.
+in five minutes. No prior knowledge of ``handy-decorators-zmey`` is needed.
 
 Step 1: install
 ---------------
 
 .. code-block:: bash
 
-   pip install handy-decorators
+   pip install handy-decorators-zmey
 
 Step 2: your first decorator
 ----------------------------

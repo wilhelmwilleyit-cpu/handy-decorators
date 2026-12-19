@@ -1,7 +1,7 @@
 Changelog
 =========
 
-All notable changes to ``handy-decorators`` follow `Keep a Changelog`_ format.
+All notable changes to ``handy-decorators-zmey`` follow `Keep a Changelog`_ format.
 
 .. _Keep a Changelog: https://keepachangelog.com/en/1.1.0/
 

@@ -16,7 +16,7 @@ You can. But:
 - **Async/sync parity** is uneven — some libraries support both, some require
   different decorators for each.
 
-``handy-decorators`` gives you one consistent API, one mental model, zero deps.
+``handy-decorators-zmey`` gives you one consistent API, one mental model, zero deps.
 
 .. _faq-singleflight:
 
@@ -168,7 +168,7 @@ yes, no shared state.
 Are type hints preserved?
 -------------------------
 
-Yes. ``handy-decorators`` uses ``ParamSpec`` (Python 3.10+) so the decorated
+Yes. ``handy-decorators-zmey`` uses ``ParamSpec`` (Python 3.10+) so the decorated
 function keeps its original signature.
 
 .. code-block:: python

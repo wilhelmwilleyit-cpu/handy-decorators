@@ -1,13 +1,41 @@
-# handy-decorators
+# handy-decorators-zmey
 
-[![PyPI](https://img.shields.io/pypi/v/handy-decorators.svg)](https://pypi.org/project/handy-decorators/)
-[![Python](https://img.shields.io/pypi/pyversions/handy-decorators.svg)](https://pypi.org/project/handy-decorators/)
-[![License](https://img.shields.io/pypi/l/handy-decorators.svg)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/handy-decorators-zmey.svg)](https://pypi.org/project/handy-decorators-zmey/)
+[![Python](https://img.shields.io/pypi/pyversions/handy-decorators-zmey.svg)](https://pypi.org/project/handy-decorators-zmey/)
+[![License](https://img.shields.io/pypi/l/handy-decorators-zmey.svg)](LICENSE)
 [![Docs](https://readthedocs.org/projects/handy-decorators/badge/?version=latest)](https://handy-decorators.readthedocs.io/)
 
 **Production-grade, zero-dependency Python decorators.** Sync + async. Thread-safe. Singleflight cache. 61 tests.
 
 ---
+
+## Why handy-decorators-zmey?
+
+The name ``handy-decorators`` on PyPI is taken by an **abandoned package
+from 2019** — 3 simple decorators, no types, no async, ``print`` instead
+of ``logging``, last release 6 years ago.
+
+**This package is a modern replacement:**
+
+| | handy-decorators (2019) | handy-decorators-zmey |
+|---|---|---|
+| Decorators | 3 | **8** |
+| Async support | ❌ | **✅ every decorator** |
+| Type-safe | ❌ | **✅ ParamSpec + py.typed** |
+| Thread-safe | ❌ | **✅ RLock + Event** |
+| Singleflight | ❌ | **✅ (unique)** |
+| TTL / LRU | ❌ | **✅** |
+| Retry + backoff + jitter | ❌ | **✅** |
+| Timeout | ❌ | **✅** |
+| Rate limit | ❌ | **✅ token bucket** |
+| Persistent cache | ❌ | **✅ SQLite WAL** |
+| Tests | unknown | **✅ 61** |
+| Sphinx docs | README | **✅ 9 pages, 0 warnings** |
+| Last update | 2019 | **2026** |
+
+If you were looking for the original ``handy-decorators`` — you found a
+better one.
+
 
 ## Оглавление
 
@@ -40,7 +68,7 @@
 `tenacity` для retry, `cachetools` для кэша, `loguru` для логов,
 `func-timeout` для таймаутов, `ratelimit` для rate limiting.
 
-**handy-decorators заменяет их все, без зависимостей.**
+**handy-decorators-zmey заменяет их все, без зависимостей.**
 
 - **Ноль зависимостей** — только stdlib
 - **Тип-безопасно** — `ParamSpec` сохраняет сигнатуры для mypy strict и IDE
@@ -55,7 +83,7 @@
 ## Установка
 
 ```bash
-pip install handy-decorators
+pip install handy-decorators-zmey
 ```
 
 Python **3.10+**. Ноль runtime-зависимостей.
@@ -714,7 +742,7 @@ old()   # ← warning с file:line этой строки
 
 ```bash
 git clone https://github.com/wilhelmwilleyit-cpu/handy-decorators
-cd handy-decorators
+cd handy-decorators-zmey
 
 python -m venv .venv
 source .venv/bin/activate
@@ -757,7 +785,7 @@ python -m http.server 8000 --directory docs/_build/html
 ## Структура проекта
 
 ```
-handy-decorators/
+handy-decorators-zmey/
 ├── handy/
 │   ├── __init__.py           публичные экспорты
 │   ├── _utils.py             is_async_callable, humanize_seconds, ensure_hashable
