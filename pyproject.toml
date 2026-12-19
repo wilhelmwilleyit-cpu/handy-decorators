@@ -1,0 +1,65 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "handy-decorators"
+version = "0.3.0"
+description = "Production-grade, zero-dependency Python decorators: timer, retry, cache, rate_limit, timeout, deprecated, memoize_on_disk. Sync + async."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "wilhelmwilleyit-cpu", email = "wilhelmwilleyit@gmail.com" }]
+keywords = ["decorators", "timer", "retry", "cache", "rate-limit", "timeout", "async"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Typing :: Typed",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "pytest-cov>=5.0",
+    "pytest-benchmark>=4.0",
+    "hypothesis>=6.100",
+    "mypy>=1.8",
+    "ruff>=0.4",
+]
+
+[project.urls]
+Homepage = "https://github.com/you/handy-decorators"
+Repository = "https://github.com/you/handy-decorators"
+
+[tool.hatch.build.targets.wheel]
+packages = ["handy"]
+
+[tool.hatch.build.targets.sdist]
+include = ["handy", "tests", "README.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+#asyncio_mode = "auto"
+addopts = "-v --cov=handy --cov-report=term-missing --cov-fail-under=95"
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+warn_unused_ignores = false
+warn_redundant_casts = true
+disallow_untyped_defs = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "C4", "SIM", "RUF", "ASYNC"]
+ignore = ["E501"]
