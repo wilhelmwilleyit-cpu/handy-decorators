@@ -20,7 +20,7 @@ from .exceptions import (
     TimeoutError_ as HandyTimeoutError,
 )
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 __all__ = [
     "timer", "retry", "cache", "rate_limit", "log_calls",
     "timeout", "deprecated", "memoize_on_disk",

@@ -5,6 +5,29 @@ All notable changes to ``handy-decorators-zmey`` follow `Keep a Changelog`_ form
 
 .. _Keep a Changelog: https://keepachangelog.com/en/1.1.0/
 
+0.4.0 (2026-12-19)
+------------------
+
+**Changed**
+
+- **Package renamed on PyPI**: ``handy-decorators`` → ``handy-decorators-zmey``.
+  The original name is occupied by an abandoned 2019 package.
+  The module name stays ``handy`` — ``from handy import cache`` works as before.
+- README rewritten with a "Why handy-decorators-zmey?" comparison against
+  the abandoned original.
+- Sphinx docs updated: all pip install commands now use the new name;
+  GitHub / ReadTheDocs URLs preserved.
+- Added ``@cache`` singleflight documentation.
+- Test suite expanded to 61 tests.
+
+**Removed**
+
+- Nothing.
+
+**Fixed**
+
+- (none — docs-only release)
+
 0.3.0 (2026-12-19)
 ------------------
 

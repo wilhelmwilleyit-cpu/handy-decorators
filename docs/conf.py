@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.resolve()))
 
 project = "handy-decorators-zmey"
 author = "wilhelmwilleyit-cpu"
-release = "0.3.0"
+release = "0.4.0"
 
 extensions = [
     "sphinx.ext.autodoc",
