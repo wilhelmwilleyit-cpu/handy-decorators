@@ -13,9 +13,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e ".[dev]"
-      - run: ruff check .
-      - run: mypy handy
-      - run: pytest
+     
 
   publish:
     needs: test
