@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "handy-decorators-zmey"    # ← было: handy-decorators-zmey
-version = "0.4.0"
+version = "0.5.0"
 description = "Production-grade, zero-dependency Python decorators: timer, retry, cache, rate_limit, timeout, deprecated, memoize_on_disk. Sync + async."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -55,6 +55,11 @@ strict = true
 warn_unused_ignores = false
 warn_redundant_casts = true
 disallow_untyped_defs = true
+
+
+[[tool.mypy.overrides]]
+module = "handy.decorators"
+disable_error_code = ["no-any-return"]
 
 [tool.ruff]
 line-length = 100

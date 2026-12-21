@@ -14,17 +14,27 @@ from .decorators import (
 from .exceptions import (
     CacheKeyError,
     HandyError,
+    HandyTimeoutError,
     InvalidArgumentError,
     RateLimitError,
     RetryError,
-    TimeoutError_ as HandyTimeoutError,
 )
 
 __version__ = "0.4.0"
 __all__ = [
-    "timer", "retry", "cache", "rate_limit", "log_calls",
-    "timeout", "deprecated", "memoize_on_disk",
     "CacheInfo",
-    "HandyError", "RetryError", "RateLimitError", "HandyTimeoutError",
-    "CacheKeyError", "InvalidArgumentError",
+    "CacheKeyError",
+    "HandyError",
+    "HandyTimeoutError",
+    "InvalidArgumentError",
+    "RateLimitError",
+    "RetryError",
+    "cache",
+    "deprecated",
+    "log_calls",
+    "memoize_on_disk",
+    "rate_limit",
+    "retry",
+    "timeout",
+    "timer",
 ]

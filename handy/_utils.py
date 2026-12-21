@@ -10,8 +10,7 @@ def is_async_callable(obj: Any) -> bool:
     """Return True if obj is a coroutine function (handles partials/callables)."""
     if asyncio.iscoroutinefunction(obj):
         return True
-    call = getattr(obj, "__call__", None)
-    return bool(call and asyncio.iscoroutinefunction(call))
+    return callable(obj) and asyncio.iscoroutinefunction(obj.__call__)
 
 
 def humanize_seconds(seconds: float) -> str:

@@ -15,7 +15,7 @@ import tempfile
 import threading
 import time
 import warnings
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 
 from handy import (
     CacheKeyError,
@@ -32,7 +32,6 @@ from handy import (
     timeout,
     timer,
 )
-
 
 # ============================================================
 # Test framework (tiny)
@@ -145,9 +144,8 @@ def test_timer_exception():
     def boom():
         raise ValueError("x")
 
-    with capture_logs(level=logging.INFO) as records:
-        with raises(ValueError):
-            boom()
+    with capture_logs(level=logging.INFO) as records, raises(ValueError):
+        boom()
     assert any("boom" in r.getMessage() for r in records)
 
 
@@ -208,11 +206,8 @@ def test_retry_backoff():
     def always_fails():
         raise RuntimeError("x")
 
-    with patch_attr(time, "sleep", lambda s: sleeps.append(s)):
-        try:
-            always_fails()
-        except RetryError:
-            pass
+    with patch_attr(time, "sleep", lambda s: sleeps.append(s)), suppress(RetryError):
+        always_fails()
     assert sleeps == [0.1, 0.2], f"got {sleeps}"
 
 
@@ -224,11 +219,8 @@ def test_retry_max_delay():
     def fails():
         raise RuntimeError()
 
-    with patch_attr(time, "sleep", lambda s: sleeps.append(s)):
-        try:
-            fails()
-        except RetryError:
-            pass
+    with patch_attr(time, "sleep", lambda s: sleeps.append(s)), suppress(RetryError):
+        fails()
     assert all(s <= 0.5 for s in sleeps), f"got {sleeps}"
 
 
@@ -240,10 +232,8 @@ def test_retry_on_retry_hook():
     def fails():
         raise RuntimeError()
 
-    try:
+    with suppress(RetryError):
         fails()
-    except RetryError:
-        pass
     assert seen == [1, 2]
 
 
@@ -341,7 +331,11 @@ def test_cache_lru():
         calls.append(x)
         return x
 
-    f(1); f(2); f(1)  # 1 is now MRU
+    f(1)
+
+    f(2)
+
+    f(1)  # 1 is now MRU
     f(3)              # evicts 2, not 1
     assert f.cache_info().currsize == 2
     f(1)              # hit
@@ -545,9 +539,8 @@ def test_log_calls_exception():
     def bad():
         raise ValueError("kaboom")
 
-    with capture_logs(level=logging.INFO) as records:
-        with raises(ValueError):
-            bad()
+    with capture_logs(level=logging.INFO) as records, raises(ValueError):
+        bad()
     messages = [r.getMessage() for r in records]
     assert any("raised ValueError" in m for m in messages)
 
@@ -801,7 +794,11 @@ def test_disk_lru():
         def f(x):
             return x
 
-        f(1); f(2); f(3)
+        f(1)
+
+        f(2)
+
+        f(3)
         assert f.cache_size() == 2
         f.cache_close()
 
@@ -815,7 +812,9 @@ def test_disk_clear():
         def f(x):
             return x
 
-        f(1); f(2)
+        f(1)
+
+        f(2)
         assert f.cache_size() == 2
         f.cache_clear()
         assert f.cache_size() == 0

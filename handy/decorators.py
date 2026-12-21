@@ -1,5 +1,3 @@
-"""Production-grade decorators. Sync + async. Thread-safe. Type-preserving."""
-
 from __future__ import annotations
 
 import asyncio
@@ -11,11 +9,17 @@ import time
 import warnings
 import weakref
 from collections import OrderedDict
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from typing import Any, Callable, Generic, Optional, ParamSpec, TypeVar
+from typing import Any, Generic, ParamSpec, TypeVar, cast
 
 from ._utils import ensure_hashable, humanize_seconds, is_async_callable
-from .exceptions import InvalidArgumentError, RateLimitError, RetryError
+from .exceptions import (
+    HandyTimeoutError,
+    InvalidArgumentError,
+    RateLimitError,
+    RetryError,
+)
 
 P = ParamSpec("P")
 R = TypeVar("R")
@@ -33,7 +37,7 @@ def timer(func: Callable[P, R]) -> Callable[P, R]:
         async def async_wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
             start = time.perf_counter()
             try:
-                return await func(*args, **kwargs)  # type: ignore[misc]
+                return await func(*args, **kwargs)  # type: ignore[misc, no-any-return]
             finally:
                 logger.info(
                     "%s took %s",
@@ -67,7 +71,7 @@ def retry(
     max_delay: float = 60.0,
     jitter: float = 0.0,
     exceptions: tuple[type[BaseException], ...] = (Exception,),
-    on_retry: Optional[Callable[[int, BaseException], None]] = None,
+    on_retry: Callable[[int, BaseException], None] | None = None,
 ) -> Callable[[Callable[P, R]], Callable[P, R]]:
     """Retry a sync or async callable on exception."""
     if times < 1:
@@ -88,10 +92,10 @@ def retry(
             @functools.wraps(func)
             async def async_wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
                 current_delay = delay
-                last_exc: Optional[BaseException] = None
+                last_exc: BaseException | None = None
                 for attempt in range(1, times + 1):
                     try:
-                        return await func(*args, **kwargs)  # type: ignore[misc]
+                        return await func(*args, **kwargs)  # type: ignore[misc, no-any-return]
                     except exceptions as exc:
                         last_exc = exc
                         logger.warning(
@@ -111,7 +115,7 @@ def retry(
         @functools.wraps(func)
         def sync_wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
             current_delay = delay
-            last_exc: Optional[BaseException] = None
+            last_exc: BaseException | None = None
             for attempt in range(1, times + 1):
                 try:
                     return func(*args, **kwargs)
@@ -141,14 +145,14 @@ class CacheInfo:
     hits: int
     misses: int
     currsize: int
-    maxsize: Optional[int]
+    maxsize: int | None
     deduped: int = 0
 
 
 class _LRUCache(Generic[R]):
     """Thread-safe LRU cache with optional TTL. Not public API."""
 
-    def __init__(self, maxsize: Optional[int], ttl: Optional[float]) -> None:
+    def __init__(self, maxsize: int | None, ttl: float | None) -> None:
         self._maxsize = maxsize
         self._ttl = ttl
         self._store: OrderedDict[Any, tuple[float, R]] = OrderedDict()
@@ -215,16 +219,16 @@ class _LRUCache(Generic[R]):
 _thread_computing = threading.local()
 
 
-def _get_thread_computing() -> set:
+def _get_thread_computing() -> set[Any]:
     if not hasattr(_thread_computing, "keys"):
         _thread_computing.keys = set()
     return _thread_computing.keys
 
 
-_async_computing: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()
+_async_computing: weakref.WeakKeyDictionary[Any, Any] = weakref.WeakKeyDictionary()
 
 
-def _get_task_computing() -> set:
+def _get_task_computing() -> set[Any]:
     task = asyncio.current_task()
     if task is None:
         return set()
@@ -323,9 +327,9 @@ class _AsyncSingleflight:
 
 def cache(
     *,
-    ttl: Optional[float] = None,
-    maxsize: Optional[int] = 128,
-    key: Optional[Callable[..., Any]] = None,
+    ttl: float | None = None,
+    maxsize: int | None = 128,
+    key: Callable[..., Any] | None = None,
     singleflight: bool = True,
 ) -> Callable[[Callable[P, R]], Callable[P, R]]:
     """
@@ -354,7 +358,7 @@ def cache(
             return k
 
         if is_async_callable(func):
-            sf: Optional[_AsyncSingleflight] = _AsyncSingleflight() if singleflight else None
+            sf: _AsyncSingleflight | None = _AsyncSingleflight() if singleflight else None
 
             @functools.wraps(func)
             async def async_wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
@@ -365,13 +369,13 @@ def cache(
                     return value
 
                 if sf is None:
-                    result = await func(*args, **kwargs)  # type: ignore[misc]
+                    result = await func(*args, **kwargs)  # type: ignore[misc, no-any-return]
                     store.put(k, result)
                     return result
 
                 task_computing = _get_task_computing()
                 if k in task_computing:
-                    return await func(*args, **kwargs)  # type: ignore[misc]
+                    return await func(*args, **kwargs)  # type: ignore[misc, no-any-return]
 
                 is_computer, inflight = sf.acquire(k)
                 if not is_computer:
@@ -387,7 +391,7 @@ def cache(
 
                     task_computing.add(k)
                     try:
-                        result = await func(*args, **kwargs)  # type: ignore[misc]
+                        result = await func(*args, **kwargs)  # type: ignore[misc, no-any-return]
                         store.put(k, result)
                         inflight.complete(result)
                         return result
@@ -401,7 +405,7 @@ def cache(
 
             wrapper: Any = async_wrapper
         else:
-            sf_sync: Optional[_Singleflight] = _Singleflight() if singleflight else None
+            sf_sync: _Singleflight | None = _Singleflight() if singleflight else None
 
             @functools.wraps(func)
             def sync_wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
@@ -462,7 +466,7 @@ def rate_limit(
     *,
     calls: int,
     period: float = 1.0,
-    burst: Optional[int] = None,
+    burst: int | None = None,
     blocking: bool = True,
 ) -> Callable[[Callable[P, R]], Callable[P, R]]:
     """Token-bucket rate limiter. Sync + async."""
@@ -508,7 +512,7 @@ def rate_limit(
                     if not blocking:
                         raise RateLimitError(func.__name__, wait)
                     await asyncio.sleep(wait)
-                return await func(*args, **kwargs)  # type: ignore[misc]
+                return await func(*args, **kwargs)  # type: ignore[misc, no-any-return]
             return async_wrapper  # type: ignore[return-value]
 
         @functools.wraps(func)
@@ -547,7 +551,7 @@ def log_calls(
                 logger.log(level, "→ %s(args=%s, kwargs=%s)",
                            func.__name__, _trim(args), _trim(kwargs))
                 try:
-                    result = await func(*args, **kwargs)  # type: ignore[misc]
+                    result = await func(*args, **kwargs)  # type: ignore[misc, no-any-return]
                 except Exception as exc:
                     logger.log(level, "✗ %s raised %s: %s",
                                func.__name__, type(exc).__name__, exc)
@@ -591,22 +595,20 @@ def timeout(
             async def async_wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
                 try:
                     return await asyncio.wait_for(
-                        func(*args, **kwargs),  # type: ignore[misc]
+                        cast(Awaitable[R], func(*args, **kwargs)),  # type: ignore[misc, no-any-return]
                         timeout=seconds,
                     )
                 except asyncio.TimeoutError as exc:
-                    from .exceptions import TimeoutError_ as _TO
-                    raise _TO(func.__name__, seconds) from exc
+                    raise HandyTimeoutError(func.__name__, seconds) from exc
             return async_wrapper  # type: ignore[return-value]
 
         @functools.wraps(func)
         def sync_wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
-            from .exceptions import TimeoutError_ as _TO
             if not use_thread:
                 start = time.perf_counter()
                 result = func(*args, **kwargs)
                 if time.perf_counter() - start > seconds:
-                    raise _TO(func.__name__, seconds)
+                    raise HandyTimeoutError(func.__name__, seconds)
                 return result
 
             result_box: dict[str, Any] = {}
@@ -615,14 +617,14 @@ def timeout(
             def target() -> None:
                 try:
                     result_box["value"] = func(*args, **kwargs)
-                except BaseException as exc:  # noqa: BLE001
+                except BaseException as exc:
                     exc_box["exc"] = exc
 
             t = threading.Thread(target=target, daemon=True)
             t.start()
             t.join(timeout=seconds)
             if t.is_alive():
-                raise _TO(func.__name__, seconds)
+                raise HandyTimeoutError(func.__name__, seconds)
             if "exc" in exc_box:
                 raise exc_box["exc"]
             return result_box["value"]
@@ -637,9 +639,9 @@ def timeout(
 # ============================================================
 def deprecated(
     *,
-    reason: Optional[str] = None,
-    since: Optional[str] = None,
-    removed_in: Optional[str] = None,
+    reason: str | None = None,
+    since: str | None = None,
+    removed_in: str | None = None,
     stacklevel: int = 2,
 ) -> Callable[[Callable[P, R]], Callable[P, R]]:
     """Mark a callable as deprecated. Emits DeprecationWarning on each call."""
@@ -661,7 +663,7 @@ def deprecated(
             @functools.wraps(func)
             async def async_wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
                 warnings.warn(msg, DeprecationWarning, stacklevel=stacklevel)
-                return await func(*args, **kwargs)  # type: ignore[misc]
+                return await func(*args, **kwargs)  # type: ignore[misc, no-any-return]
             return async_wrapper  # type: ignore[return-value]
 
         @functools.wraps(func)
@@ -689,7 +691,7 @@ class _DiskCache:
     CREATE INDEX IF NOT EXISTS idx_accessed ON cache(accessed_at);
     """
 
-    def __init__(self, path: str, ttl: Optional[float], maxsize: Optional[int]) -> None:
+    def __init__(self, path: str, ttl: float | None, maxsize: int | None) -> None:
         import sqlite3
 
         self._ttl = ttl
@@ -774,9 +776,9 @@ class _DiskCache:
 def memoize_on_disk(
     *,
     path: str = "handy_cache.sqlite",
-    ttl: Optional[float] = None,
-    maxsize: Optional[int] = None,
-    key: Optional[Callable[..., Any]] = None,
+    ttl: float | None = None,
+    maxsize: int | None = None,
+    key: Callable[..., Any] | None = None,
 ) -> Callable[[Callable[P, R]], Callable[P, R]]:
     """Persistent memoization backed by SQLite (zero deps)."""
     import hashlib
@@ -791,10 +793,7 @@ def memoize_on_disk(
         store = _DiskCache(path=path, ttl=ttl, maxsize=maxsize)
 
         def _to_key(args: tuple[Any, ...], kwargs: dict[str, Any]) -> bytes:
-            if key is not None:
-                raw = key(*args, **kwargs)
-            else:
-                raw = (args, tuple(sorted(kwargs.items())))
+            raw = key(*args, **kwargs) if key is not None else (args, tuple(sorted(kwargs.items())))
             try:
                 return hashlib.sha256(pickle.dumps(raw, protocol=5)).digest()
             except (pickle.PicklingError, TypeError) as exc:
@@ -810,7 +809,7 @@ def memoize_on_disk(
                 hit, value = store.get(k)
                 if hit:
                     return value
-                result = await func(*args, **kwargs)  # type: ignore[misc]
+                result = await func(*args, **kwargs)  # type: ignore[misc, no-any-return]
                 store.put(k, result)
                 return result
 
@@ -836,6 +835,12 @@ def memoize_on_disk(
 
 
 __all__ = [
-    "timer", "retry", "cache", "rate_limit", "log_calls",
-    "timeout", "deprecated", "memoize_on_disk",
+    "cache",
+    "deprecated",
+    "log_calls",
+    "memoize_on_disk",
+    "rate_limit",
+    "retry",
+    "timeout",
+    "timer",
 ]

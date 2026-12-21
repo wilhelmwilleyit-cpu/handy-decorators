@@ -39,7 +39,7 @@ class InvalidArgumentError(HandyError, ValueError):
     """Raised when a decorator receives invalid configuration."""
 
 
-class TimeoutError_(HandyError, TimeoutError):
+class HandyTimeoutError(HandyError, TimeoutError):
     """Raised when @timeout exceeds its budget. Subclass of builtins.TimeoutError."""
 
     def __init__(self, func_name: str, seconds: float) -> None:

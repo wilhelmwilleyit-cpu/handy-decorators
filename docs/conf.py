@@ -63,5 +63,4 @@ templates_path = ["_templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 html_static_path = [] if not Path("_static").exists() else ["_static"]
 
-# Не ругаться на непроверенные ссылки на внешние классы (например, ParamSpec)
 nitpicky = False
